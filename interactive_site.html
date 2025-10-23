@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Интерактивные игры — Жер ресурстары / Землеустройство</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --accent:#1f6feb; --muted:#596374; --accent-2:#2d9cdb;
+    --radius:12px; --glass: rgba(255,255,255,0.6);
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 100%);color:#0b1220}
+  header{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:18px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800}
+  h1{font-size:18px;margin:0}
+  .sub{font-size:13px;opacity:0.95}
+  nav{display:flex;gap:8px;align-items:center}
+  .lang-btn{background:transparent;border:1px solid rgba(255,255,255,0.18);color:white;padding:6px 8px;border-radius:8px;cursor:pointer;font-weight:700}
+  .container{max-width:1100px;margin:20px auto;padding:0 14px}
+  .grid{display:grid;grid-template-columns: 300px 1fr;gap:16px}
+  .sidebar{position:sticky;top:18px}
+  .card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 8px 24px rgba(13,38,76,0.06)}
+  .menu button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-weight:700;color:var(--accent)}
+  .menu button.active{background:linear-gradient(90deg,#eef8ff,#f6fbff);border:1px solid #e3f0ff}
+  .header-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .small{font-size:13px;color:var(--muted)}
+  .controls{display:flex;gap:8px;align-items:center}
+  .btn{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid #d7e9ff}
+  .center{text-align:center}
+  /* game specific */
+  .quiz-q{font-weight:800;margin-bottom:8px}
+  .opt{display:block;padding:10px 12px;margin:6px 0;border-radius:8px;border:1px solid #eef4ff;cursor:pointer}
+  .opt.correct{background:#e6fff0;border-color:#b6f0c9}
+  .opt.wrong{background:#fff0f0;border-color:#f6c0c0}
+  /* wordsearch */
+  .ws-grid{display:grid;gap:6px;justify-content:center;margin-top:12px}
+  .ws-cell{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#f8fbff;border-radius:8px;font-weight:800;user-select:none;border:1px solid rgba(10,30,80,0.03)}
+  .ws-cell.sel{background:#dfeeff}
+  .word-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .word-tag{background:#f1f7ff;padding:6px 8px;border-radius:8px;border:1px solid #e8f1ff;font-weight:700}
+  /* hangman */
+  .hm-word{letter-spacing:10px;font-weight:900;font-size:20px}
+  /* wheel */
+  .wheel-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .wheel-box{width:230px;height:230px;border-radius:50%;position:relative;overflow:hidden;border:6px solid white;box-shadow:0 10px 30px rgba(12,38,80,0.08)}
+  .pointer{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid #ff6b6b;position:relative;top:-10px;margin:0 auto}
+  .slice{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  /* responsive */
+  @media (max-width:880px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">YR</div>
+    <div>
+      <h1 id="title">Интерактивные игры — Жер ресурстары / Землеустройство</h1>
+      <div class="sub small" id="subtitle">Учебный набор: жоспарлау, жобалау, кадастр, геодезия</div>
+    </div>
+  </div>
+  <nav>
+    <div class="small" id="langLabel">Язык:</div>
+    <button class="lang-btn" id="btnKZ">Қазақша</button>
+    <button class="lang-btn" id="btnRU">Русский</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <aside class="sidebar">
+      <div class="card">
+        <div class="header-row"><strong id="menuTitle">Игры</strong><div class="small" id="levelLabel">Уровень: <select id="levelSelect"><option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="hard">Сложный</option></select></div></div>
+        <div class="menu" style="margin-top:10px">
+          <button id="m-quiz" class="active">Викторина / Викторина</button>
+          <button id="m-word">Поиск слов / Сөз іздеу</button>
+          <button id="m-pole">Поле чудес</button>
+          <button id="m-hang">Виселица</button>
+          <button id="m-wheel">Колесо заданий</button>
+        </div>
+        <div style="margin-top:12px" class="small" id="instr">Выберите игру и уровень. По одному телефону на команду.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="small"><strong id="scoreTitle">Очки / Ұпайлар</strong></div>
+        <div style="margin-top:8px" id="scores">Команда A: 0 — Команда B: 0</div>
+        <div style="margin-top:10px" class="controls">
+          <button class="btn" id="resetScore">Сброс</button>
+          <button class="btn ghost" id="shareLink">Поделиться</button>
+        </div>
+      </div>
+
+      <div class="card small" style="margin-top:12px">
+        <div><strong>Подсказка / Кеңес</strong></div>
+        <div style="margin-top:8px">Лучше назначить ведущего — он запускает задания и отмечает очки. Можно играть в командах (1 телефон = 1 команда).</div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- QUIZ -->
+      <section id="quiz" class="card">
+        <div class="header-row">
+          <div>
+            <div class="small" id="quizLang">Викторина — Пространственное планирование</div>
+            <div style="margin-top:6px;font-weight:800" id="quizTitle">Тема: Жер ресурстарын пайдалану / Использование земель</div>
+          </div>
+          <div class="controls">
+            <div class="small">Таймер:</div>
+            <select id="quizTimer"><option value="0">Нет</option><option value="10">10с</option><option value="20">20с</option></select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" id="quizArea">
+          <div class="quiz-q" id="qText">Нажмите "Старт", чтобы начать викторину.</div>
+          <div id="options"></div>
+        </div>
+
+        <div style="margin-top:12px" class="controls">
+          <button class="btn" id="startQuiz">Старт</button>
+          <button class="btn ghost" id="nextQ">Следующий</button>
+          <div class="small" style="margin-left:8px" id="qStatus"></div>
+        </div>
+      </section>
+
+      <!-- WORDSEARCH -->
+      <section id="wordsearch" class="card" style="margin-top:16px;display:none">
+        <div class="header-row">
+          <div>
+            <div class="small">Поиск слов — Сөздерді табу</div>
+            <div style="font-weight:800" id="wsTitle">Темы: жоспарлау, жобалау, кадастр</div>
+          </div>
+          <div class="controls">
+            <div class="small">Размер сетки</div>
+            <select id="wsSize"><option>10</option><option selected>12</option><option>14</option><option>16</option></select>
+          </div>
+        </div>
+
+        <div id="wsBody" style="margin-top:10px">
+          <div id="wsGrid" class="ws-grid"></div>
+          <div id="wsWords" class="word-list"></div>
+          <div style="margin-top:10px" class="controls">
+            <button class="btn" id="genWS">Сгенерировать</button>
+            <button class="btn ghost" id="resetWS">Сброс</button>
+            <div class="small" style="margin-left:8px" id="wsFound">Найдено: 0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POLE -->
+      <section id="pole" class="card" style="margin-top:16px;display:none">
+        <div class="header-row">
+          <div><div class="small">Поле чудес — әріптерді ашу</div><div style="font-weight:800" id="poleTitle">Угадывайте слово по буквам</div></div>
+          <div class="controls"><div class="small">Подсказка: все слова по теме</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="hm-word" id="pcMask">— — — — —</div>
+          <div style="margin-top:8px" class="controls">
+            <input id="pcLetter" maxlength="1" placeholder="Буква" style="padding:8px;border-radius:8px;border:1px solid #e8eefc"/>
+            <button class="btn" id="pcBtn">Открыть</button>
+            <button class="btn ghost" id="pcNew">Новая</button>
+          </div>
+          <div class="small" id="pcInfo" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- HANGMAN -->
+      <section id="hangman" class="card" style="margin-top:16px;display:none">
+        <div class="header-row">
+          <div><div class="small">Виселица — угадай слово</div><div style="font-weight:800">Командный режим</div></div>
+          <div class="controls"><div class="small">Ошибок до поражения: <span id="hmLimit">6</span></div></div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="hm-word" id="hmMask">_ _ _ _</div>
+          <div style="margin-top:8px" class="controls">
+            <input id="hmLetter" maxlength="1" placeholder="Буква" style="padding:8px;border-radius:8px;border:1px solid #e8eefc"/>
+            <button class="btn" id="hmGuess">Угадать</button>
+            <button class="btn ghost" id="hmNew">Новая</button>
+          </div>
+          <div class="small" id="hmInfo" style="margin-top:8px">Ошибки: 0</div>
+        </div>
+      </section>
+
+      <!-- WHEEL -->
+      <section id="wheel" class="card" style="margin-top:16px;display:none">
+        <div class="header-row">
+          <div><div class="small">Колесо заданий — тапсырмалар</div><div style="font-weight:800">Крутите и выполняйте</div></div>
+          <div class="controls"><div class="small">Команды соревнуются за очки</div></div>
+        </div>
+        <div style="margin-top:10px" class="wheel-wrap">
+          <div class="wheel-box" id="wheelBox"></div>
+          <div style="flex:1">
+            <div class="pointer"></div>
+            <div style="margin-top:8px" id="wheelResult" class="small">Нажмите «Крутить»</div>
+            <div style="margin-top:10px" class="controls">
+              <button class="btn" id="spinBtn">Крутить</button>
+              <button class="btn ghost" id="wheelNew">Изменить задания</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>Sh. Yessenov University — Интерактивный учебный набор. Сделано для пар по кадастру и жер ресурстары.</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ======== Multilanguage text ======== */
+const L = {
+  ru: {
+    title: "Интерактивные игры — Жер ресурстары / Землеустройство",
+    subtitle: "Учебный набор: жоспарлау, жобалау, кадастр, геодезия",
+    menu:"Игры", instr:"Выберите игру и уровень. По одному телефону на команду."
+  },
+  kz: {
+    title: "Интерактивті ойындар — Жер ресурстары / Земелеустройство",
+    subtitle: "Оқу жинағы: жоспарлау, жобалау, кадастр, геодезия",
+    menu:"Ойындар", instr:"Ойынды және деңгейді таңдаңыз. Бір телефон — бір команда."
+  }
+};
+let lang = 'ru';
+function setLang(l){
+  lang = l;
+  document.getElementById('title').textContent = L[l].title;
+  document.getElementById('subtitle').textContent = L[l].subtitle;
+  document.getElementById('menuTitle').textContent = L[l].menu;
+  document.getElementById('instr').textContent = L[l].instr;
+}
+document.getElementById('btnKZ').onclick = ()=>setLang('kz');
+document.getElementById('btnRU').onclick = ()=>setLang('ru');
+
+/* ===== Navigation ===== */
+const pages = ['quiz','wordsearch','pole','hangman','wheel'];
+pages.forEach(p=>{
+  document.getElementById('m-'+p.replace('wordsearch','word')).onclick = ()=>showPage(p);
+});
+function showPage(p){
+  pages.forEach(x=>document.getElementById(x).style.display='none');
+  pages.forEach(x=>document.getElementById('m-'+x.replace('wordsearch','word')).classList.remove('active'));
+  document.getElementById(p).style.display='block';
+  document.getElementById('m-'+p.replace('wordsearch','word')).classList.add('active');
+}
+
+/* ===== Scores ===== */
+let scores = {A:0,B:0};
+function renderScores(){ document.getElementById('scores').textContent = `Команда A: ${scores.A} — Команда B: ${scores.B}`; }
+document.getElementById('resetScore').onclick = ()=>{ scores={A:0,B:0}; renderScores(); };
+renderScores();
+
+/* ===== QUIZ (questions with multilanguage support and difficulty) ===== */
+const baseQuestions = {
+  easy:[
+    {kz:"Кадастр дегеніміз не?",ru:"Что такое кадастр?", optsK:["Жер мен мүліктің тіркелімі","Жер жұмысы","Прибор"], optsR:["Система учёта земель и объектов","Тип грунта","Прибор"], a:0},
+    {kz:"Координата нені көрсетеді?",ru:"Координата определяет:", optsK:["Нүктенің орнын","Пайдалануды","Құжатты"], optsR:["Положение точки","Вид использования","Документ"], a:0}
+  ],
+  medium:[
+    {kz:"Аймақтау не үшін қажет?",ru:"Что означает 'аймақтау'?", optsK:["Аймақты бөлу","Өлшеу","Рұқсат беру"], optsR:["Зонирование территории","Измерение","Разрешение"], a:0},
+    {kz:"ГАЖ деген не?",ru:"Что такое ГАЖ (Геоақпараттық жүйе)?", optsK:["Кеңістік деректер жүйесі","Прибор","Техника"], optsR:["Система пространственных данных","Прибор","Техника"], a:0},
+    {kz:"Нивелир қандай жұмысқа арналған?",ru:"Какой прибор используют для нивелирования?", optsK:["Нивелир","Тахеометр","GPS"], optsR:["Нивелир","Тахеометр","GPS"], a:0}
+  ],
+  hard:[
+    {kz:"Кадастрлық бағалауға әсер ететін факторлар",ru:"Что влияет на кадастровую стоимость участка?", optsK:["Инфрақұрылым","Жарықтың түсі","Музыка"], optsR:["Инфраструктура и назначение","Цвет здания","Музыка"], a:0},
+    {kz:"Жерге орналастыру жобалауы дегеніміз?",ru:"Что такое 'жерге орналастыру'?", optsK:["Участоктарды жобалау","Стандарт","Сертификат"], optsR:["Проектирование размещения участков","Стандарт","Сертификат"], a:0}
+  ]
+};
+let qPool=[], qIndex=0, qScore=0, quizTimer=null;
+function loadQuestions(){
+  const lvl = document.getElementById('levelSelect').value;
+  qPool = (baseQuestions[lvl] || baseQuestions.medium).slice();
+  qIndex=0; qScore=0;
+  renderQuestion();
+}
+function renderQuestion(){
+  const qArea = document.getElementById('qText');
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML='';
+  if(qPool.length===0){ qArea.textContent = (lang==='ru'?'Вопросов нет':'Сұрақтар жоқ'); return; }
+  const q = qPool[qIndex % qPool.length];
+  qArea.textContent = (lang==='ru'?q.ru:q.kz);
+  const opts = (lang==='ru'?q.optsR:q.optsK);
+  opts.forEach((o,i)=>{
+    const b = document.createElement('div'); b.className='opt'; b.textContent = o;
+    b.onclick = ()=>{ 
+      if(b.classList.contains('disabled')) return;
+      if(i===q.a){ b.classList.add('correct'); qScore++; } else { b.classList.add('wrong'); }
+      Array.from(optsDiv.children).forEach(x=>x.classList.add('disabled'));
+      clearTimer();
+      document.getElementById('qStatus').textContent = `Счёт: ${qScore}`;
+    };
+    optsDiv.appendChild(b);
+  });
+}
+document.getElementById('startQuiz').onclick = ()=>{ loadQuestions(); startTimerIfNeeded(); document.getElementById('qStatus').textContent=''; }
+document.getElementById('nextQ').onclick = ()=>{ qIndex++; renderQuestion(); startTimerIfNeeded(); }
+function startTimerIfNeeded(){
+  clearTimer();
+  const t = Number(document.getElementById('quizTimer').value);
+  if(t>0){ let time=t; document.getElementById('qStatus').textContent = `Осталось: ${time}s`; quizTimer=setInterval(()=>{ time--; document.getElementById('qStatus').textContent = `Осталось: ${time}s`; if(time<=0){ clearTimer(); qIndex++; renderQuestion(); startTimerIfNeeded(); } },1000); }
+}
+function clearTimer(){ if(quizTimer) clearInterval(quizTimer); quizTimer=null; }
+
+/* ===== WORDSEARCH (generator) ===== */
+const defaultWords = ["жоспарлау","болжау","жер","ресурстар","аймақтау","жерге орналастыру","кадастр","модельдеу","геодезия","топография","координата","инфрақұрылым","жобалау","учаске","рельеф","тіркеу","пайдалану","экономика","жоспар"];
+function genWordsearch(){
+  const size = Number(document.getElementById('wsSize').value);
+  const words = defaultWords.slice(); // could be editable
+  // create grid
+  const grid = Array.from({length:size},()=>Array.from({length:size},()=>''));
+  const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+  function placeWord(w){
+    const W = w.replace(/\s+/g,'').toLowerCase();
+    const maxAttempts = 300;
+    for(let attempt=0; attempt<maxAttempts; attempt++){
+      const dir = dirs[Math.floor(Math.random()*dirs.length)];
+      const r = Math.floor(Math.random()*size);
+      const c = Math.floor(Math.random()*size);
+      let ok=true;
+      for(let i=0;i<W.length;i++){
+        const rr = r + dir[0]*i;
+        const cc = c + dir[1]*i;
+        if(rr<0||rr>=size||cc<0||cc>=size){ ok=false; break; }
+        if(grid[rr][cc]!=='' && grid[rr][cc]!==W[i]){ ok=false; break; }
+      }
+      if(ok){
+        for(let i=0;i<W.length;i++){ grid[r+dir[0]*i][c+dir[1]*i]=W[i]; }
+        return true;
+      }
+    }
+    return false;
+  }
+  // place words
+  for(const w of words) placeWord(w);
+  // fill blanks
+  const alphabet = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(grid[r][c]==='') grid[r][c]=alphabet[Math.floor(Math.random()*alphabet.length)];
+  // render
+  const gridDiv = document.getElementById('wsGrid');
+  gridDiv.innerHTML=''; gridDiv.style.gridTemplateColumns = `repeat(${size},auto)`;
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      const cell = document.createElement('div'); cell.className='ws-cell'; cell.textContent = grid[r][c].toUpperCase();
+      cell.dataset.r=r; cell.dataset.c=c; gridDiv.appendChild(cell);
+    }
+  }
+  // word list
+  const listDiv = document.getElementById('wsWords'); listDiv.innerHTML='';
+  words.forEach(w=>{ const tag=document.createElement('div'); tag.className='word-tag'; tag.textContent=w; listDiv.appendChild(tag); });
+  document.getElementById('wsFound').textContent = 'Найдено: 0';
+  // selection interaction (simple: click toggles)
+  let found=0;
+  gridDiv.querySelectorAll('.ws-cell').forEach(cell=>{
+    cell.onclick = ()=>{ cell.classList.toggle('sel'); const sel = Array.from(gridDiv.querySelectorAll('.ws-cell.sel')).map(x=>x.textContent).join(''); /* visual only */ };
+  });
+}
+document.getElementById('genWS').onclick = genWordsearch;
+document.getElementById('resetWS').onclick = ()=>{ document.getElementById('wsGrid').innerHTML=''; document.getElementById('wsWords').innerHTML=''; document.getElementById('wsFound').textContent='Найдено: 0'; };
+
+/* ===== HANGMAN & POLE CHUDES ===== */
+const hangmanPool = ["кадастр","жоспарлау","геодезия","топография","инфрақұрылым","учаске","модельдеу","аймақтау","жобалау","ресурстар"];
+let hmWord = '', hmMask = [], hmWrong = 0, hmLimit = 6;
+function hmNew(){
+  hmWord = hangmanPool[Math.floor(Math.random()*hangmanPool.length)];
+  hmMask = Array.from(hmWord).map(ch => (ch===' ' ? ' ' : '_'));
+  hmWrong = 0;
+  document.getElementById('hmMask').textContent = hmMask.join(' ');
+  document.getElementById('hmInfo').textContent = `Ошибки: ${hmWrong}`;
+}
+function hmGuess(){
+  const l = document.getElementById('hmLetter').value.trim().toLowerCase(); document.getElementById('hmLetter').value='';
+  if(!l) return;
+  if(hmWord.indexOf(l)!==-1){
+    for(let i=0;i<hmWord.length;i++) if(hmWord[i]===l) hmMask[i]=l;
+  } else hmWrong++;
+  document.getElementById('hmMask').textContent = hmMask.join(' ');
+  document.getElementById('hmInfo').textContent = `Ошибки: ${hmWrong}`;
+  if(!hmMask.includes('_')) document.getElementById('hmInfo').textContent = 'Угадали! Слово: '+hmWord;
+  if(hmWrong>=hmLimit) document.getElementById('hmInfo').textContent = 'Проиграли. Слово: '+hmWord;
+}
+document.getElementById('hmNew').onclick = hmNew;
+document.getElementById('hmGuess').onclick = hmGuess;
+
+/* POLE CHUDES */
+let pcWord='', pcMask=[];
+function pcNew(){
+  const pool = hangmanPool.concat(defaultWords);
+  pcWord = pool[Math.floor(Math.random()*pool.length)];
+  pcMask = Array.from(pcWord).map(ch => (ch===' ' ? ' ' : '_'));
+  document.getElementById('pcMask').textContent = pcMask.join(' ');
+  document.getElementById('pcInfo').textContent = '';
+}
+function pcOpen(){
+  const l = document.getElementById('pcLetter').value.trim().toLowerCase(); document.getElementById('pcLetter').value='';
+  if(!l) return;
+  let found=false;
+  for(let i=0;i<pcWord.length;i++) if(pcWord[i]===l) { pcMask[i]=l; found=true; }
+  document.getElementById('pcMask').textContent = pcMask.join(' ');
+  document.getElementById('pcInfo').textContent = found? 'Найдена!' : 'Не найдена';
+  if(!pcMask.includes('_')) document.getElementById('pcInfo').textContent = 'Поздравляем! Слово: '+pcWord;
+}
+document.getElementById('pcNew').onclick = pcNew;
+document.getElementById('pcBtn').onclick = pcOpen;
+
+/* ===== WHEEL ===== */
+let wheelTasks = [
+  "Назовите 3 фактора, влияющие на кадастрлық стоимость",
+  "Объясните 'аймақтау' за 10 секунд",
+  "Назовите 5 приборов геодезиста",
+  "Придумайте слоган: 'Геодезия — это...'",
+  "Покажите мем в чате",
+  "Назовите 3 вида использования земли",
+  "Сделайте мини-скетч: 'Регистратор и владелец' (30с)"
+];
+function drawWheel(){
+  const box = document.getElementById('wheelBox'); box.innerHTML=''; const n = wheelTasks.length; const angle = 360/n;
+  for(let i=0;i<n;i++){
+    const s = document.createElement('div'); s.className='slice'; s.style.transform = `rotate(${i*angle}deg)`; 
+    s.innerHTML = `<div style="position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(${angle/2}deg);width:60%;text-align:center;font-weight:800;font-size:12px">${wheelTasks[i]}</div>`;
+    box.appendChild(s);
+  }
+}
+function spinWheel(){
+  const deg = Math.floor(Math.random()*3600)+900;
+  const box = document.getElementById('wheelBox');
+  box.style.transition='transform 4s cubic-bezier(.18,.8,.29,1)'; box.style.transform = `rotate(${deg}deg)`;
+  setTimeout(()=>{
+    box.style.transition=''; const final = deg%360; const n=wheelTasks.length; const index = (n - Math.floor(final/(360/n)))%n;
+    document.getElementById('wheelResult').textContent = `Задание: ${wheelTasks[index]}`;
+  },4100);
+}
+document.getElementById('spinBtn').onclick = ()=>spinWheel();
+document.getElementById('wheelNew').onclick = ()=>{ const t = prompt('Введите задания через запятую (или отмена)'); if(t){ wheelTasks = t.split(',').map(x=>x.trim()).filter(x=>x); drawWheel(); } };
+drawWheel();
+
+/* ===== INIT ===== */
+setLang('ru'); genWordsearch(); hmNew(); pcNew();
+document.getElementById('m-quiz').onclick = ()=>showPage('quiz');
+document.getElementById('m-word').onclick = ()=>showPage('wordsearch');
+document.getElementById('m-pole').onclick = ()=>showPage('pole');
+document.getElementById('m-hang').onclick = ()=>showPage('hangman');
+document.getElementById('m-wheel').onclick = ()=>showPage('wheel');
+showPage('quiz');
+
+/* Share link (save current page as file trick) */
+document.getElementById('shareLink').onclick = ()=>{
+  alert('Скачайте HTML-файл (через кнопку "Сохранить как") и отправьте одногруппникам. Или откройте этот файл на раздаче Wi-Fi.');
+};
+</script>
+</body>
+</html>
