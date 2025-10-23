@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Есенов Университет — Интерактивные игры</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      color: #333;
+    }
+    header {
+      background: #004aad;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.4em;
+      font-weight: bold;
+    }
+    nav {
+      background: #e7ecf5;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      background: #004aad;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #0066ff;
+    }
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .hidden { display: none; }
+    h2 { color: #004aad; }
+    .lang-switch {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+    }
+    .lang-switch button {
+      background: white;
+      color: #004aad;
+      border: 1px solid #004aad;
+    }
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 25px);
+      gap: 4px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .word-cell {
+      width: 25px;
+      height: 25px;
+      text-align: center;
+      background: #e0e7ff;
+      border-radius: 4px;
+      line-height: 25px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    Sh. Yessenov University — Интерактивные учебные игры
+    <div class="lang-switch">
+      <button onclick="switchLang('kk')">Қазақша</button>
+      <button onclick="switchLang('ru')">Русский</button>
+    </div>
+  </header>
+
+  <nav>
+    <button onclick="showSection('quiz')">🧠 Викторина</button>
+    <button onclick="showSection('wordsearch')">🔤 Поиск слов</button>
+    <button onclick="showSection('hangman')">🪓 Виселица</button>
+    <button onclick="showSection('wheel')">🎡 Колесо заданий</button>
+    <button onclick="showSection('field')">💎 Поле чудес</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- Викторина -->
+    <div id="quiz" class="section">
+      <h2>🧠 Викторина / Сұрақтар</h2>
+      <p id="question"></p>
+      <div id="answers"></div>
+      <button id="nextBtn" onclick="nextQuestion()">Келесі / Далее</button>
+    </div>
+
+    <!-- Поиск слов -->
+    <div id="wordsearch" class="section hidden">
+      <h2>🔤 Поиск слов / Сөздерді табу</h2>
+      <p>Найди слова, связанные с землепользованием:</p>
+      <div class="word-grid" id="grid"></div>
+    </div>
+
+    <!-- Виселица -->
+    <div id="hangman" class="section hidden">
+      <h2>🪓 Виселица / Сөзді тап</h2>
+      <p id="hangmanWord"></p>
+      <div id="letters"></div>
+      <p id="hangmanMsg"></p>
+    </div>
+
+    <!-- Колесо -->
+    <div id="wheel" class="section hidden">
+      <h2>🎡 Колесо заданий / Тапсырмалар дөңгелегі</h2>
+      <p>Нажми, чтобы получить задание:</p>
+      <button onclick="spinWheel()">Крутить!</button>
+      <h3 id="wheelResult"></h3>
+    </div>
+
+    <!-- Поле чудес -->
+    <div id="field" class="section hidden">
+      <h2>💎 Поле чудес / Сөзді болжа</h2>
+      <p id="fieldWord"></p>
+      <input type="text" id="fieldInput" placeholder="Буква / Буква">
+      <button onclick="guessField()">OK</button>
+      <p id="fieldMsg"></p>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== Переключение языков =====
+    let currentLang = 'kk';
+    function switchLang(lang) {
+      currentLang = lang;
+      alert(lang === 'kk' ? 'Тіл қазақшаға ауыстырылды!' : 'Язык переключен на русский!');
+    }
+
+    // ===== Переключение разделов =====
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // ===== Викторина =====
+    const quizData = [
+      {q:'Жоспарлау дегеніміз не?', a:['Болжау','Мақсат қою','Жер ресурстарын бөлу'], correct:1},
+      {q:'Землеустройство изучает...', a:['Рельеф','Рациональное использование земли','Гидрологию'], correct:1},
+      {q:'Кадастр включает...', a:['Топография','Учет земель','Метеорология'], correct:1},
+    ];
+    let qIndex=0;
+    function loadQuestion(){
+      let q=quizData[qIndex];
+      document.getElementById('question').textContent=q.q;
+      let ansDiv=document.getElementById('answers');
+      ansDiv.innerHTML='';
+      q.a.forEach((opt,i)=>{
+        let b=document.createElement('button');
+        b.textContent=opt;
+        b.onclick=()=>checkAnswer(i);
+        ansDiv.appendChild(b);
+      });
+    }
+    function checkAnswer(i){
+      if(i===quizData[qIndex].correct){alert('Дұрыс! / Верно!');}
+      else alert('Қате! / Неверно!');
+    }
+    function nextQuestion(){
+      qIndex=(qIndex+1)%quizData.length;
+      loadQuestion();
+    }
+    loadQuestion();
+
+    // ===== Поиск слов =====
+    const grid = document.getElementById('grid');
+    const letters='АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЭЮЯ';
+    for(let i=0;i<144;i++){
+      let cell=document.createElement('div');
+      cell.className='word-cell';
+      cell.textContent=letters[Math.floor(Math.random()*letters.length)];
+      grid.appendChild(cell);
+    }
+
+    // ===== Виселица =====
+    const words=['ЖОСПАР','ҚАДАСТР','МОДЕЛЬ','ЖЕР','ПАЙДАЛАНУ'];
+    let currentWord=words[Math.floor(Math.random()*words.length)];
+    let guessed=[];
+    function renderHangman(){
+      let display=currentWord.split('').map(l=>guessed.includes(l)?l:'_').join(' ');
+      document.getElementById('hangmanWord').textContent=display;
+      if(!document.getElementById('letters').hasChildNodes()){
+        'АӘБВГДЕЁЖЗИЙКҚЛМНОӨПРСТУҮҰФХЦЧШЩЪЫІЬЭЮЯ'.split('').forEach(ch=>{
+          let b=document.createElement('button');
+          b.textContent=ch;
+          b.onclick=()=>guessLetter(ch);
+          document.getElementById('letters').appendChild(b);
+        });
+      }
+    }
+    function guessLetter(ch){
+      guessed.push(ch);
+      renderHangman();
+      if(currentWord.split('').every(l=>guessed.includes(l))){
+        document.getElementById('hangmanMsg').textContent='🎉 Сөз табылды! / Слово угадано!';
+      }
+    }
+    renderHangman();
+
+    // ===== Колесо заданий =====
+    const tasks=['Атаңыз 3 жер түрін','Жоспарлаудың мақсатын түсіндір','Назовите элементы кадастра','Опишите процесс моделирования','Приведите пример рационального использования земли'];
+    function spinWheel(){
+      const t=tasks[Math.floor(Math.random()*tasks.length)];
+      document.getElementById('wheelResult').textContent=t;
+    }
+
+    // ===== Поле чудес =====
+    const fieldWords=['ЖОБАЛАУ','РЕСУРС','РЕЛЬЕФ','УЧАСКЕ'];
+    let fw=fieldWords[Math.floor(Math.random()*fieldWords.length)];
+    let fwShown=fw.replace(/./g,'_');
+    document.getElementById('fieldWord').textContent=fwShown;
+    function guessField(){
+      let l=document.getElementById('fieldInput').value.toUpperCase();
+      let newShown='';
+      for(let i=0;i<fw.length;i++){
+        newShown+=fw[i]===l?fw[i]:fwShown[i];
+      }
+      fwShown=newShown;
+      document.getElementById('fieldWord').textContent=fwShown;
+      document.getElementById('fieldInput').value='';
+      if(fwShown===fw) document.getElementById('fieldMsg').textContent='🎉 Дұрыс! / Верно!';
+    }
+  </script>
+
+</body>
+</html>
